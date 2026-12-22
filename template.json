@@ -1,0 +1,20 @@
+{
+  "merge": [".gitignore", "github-settings.json", "woodpecker-settings.yaml", "justfile"],
+  "replace": [
+    ".envrc",
+    ".githooks/",
+    ".just/git.just",
+    ".just/just.just",
+    ".just/nushell.just",
+    ".just/tools.just",
+    ".tools/",
+    ".woodpecker/",
+    "LICENSE",
+    "flake.lock",
+    "flake.nix",
+    "renovate.json",
+    "scripts/nushell-test.nu",
+    "scripts/nushell-test.test.nu"
+  ],
+  "review": [".just/swift.just", ".swiftformat", ".swiftlint.yml"]
+}

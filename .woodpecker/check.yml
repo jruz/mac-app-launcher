@@ -1,0 +1,17 @@
+when:
+  - event: push
+    branch: main
+  - event: manual
+  - event: pull_request
+
+labels:
+  platform: darwin/arm64
+  backend: local
+
+steps:
+  - name: CHECK
+    image: bash
+    commands:
+      - nix develop --command just check
+      - nix develop --command just test
+      - nix develop --command just build

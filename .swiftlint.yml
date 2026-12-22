@@ -1,0 +1,12 @@
+included:
+  - Starter
+  - StarterKit/Sources
+  - StarterKit/Tests
+  - StarterUITests
+strict: true
+custom_rules:
+  no_alert:
+    name: "No Alert"
+    regex: '\.(alert|confirmationDialog)\s*\('
+    message: "Show messages inline instead of in a dialog."
+    severity: error

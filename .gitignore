@@ -1,0 +1,8 @@
+.direnv/
+.build/
+.swiftpm/
+xcuserdata/
+.DS_Store
+/PLAN.md
+/tmp/
+/result
