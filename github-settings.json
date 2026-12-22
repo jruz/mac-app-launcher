@@ -1,9 +1,9 @@
 {
-  "repository": "jruz/template-mac",
+  "repository": "jruz/mac-launcher",
   "settings": {
-    "description": "macOS SwiftUI template with Xcode, Swift Package Manager and Nix",
-    "private": false,
-    "allow_auto_merge": true,
+    "description": "macOS app launcher",
+    "private": true,
+    "allow_auto_merge": false,
     "allow_merge_commit": false,
     "allow_rebase_merge": false,
     "allow_squash_merge": true,
@@ -13,23 +13,12 @@
     "has_issues": true,
     "has_projects": false,
     "has_wiki": false,
-    "is_template": true
+    "is_template": false
   },
   "topics": {
-    "names": ["macos", "nix", "swift", "swiftui", "template", "woodpecker"]
+    "names": ["macos", "swift"]
   },
-  "branch_protection": {
-    "required_status_checks": {
-      "strict": true,
-      "contexts": ["ci/woodpecker/pr/check"]
-    },
-    "enforce_admins": false,
-    "required_pull_request_reviews": null,
-    "restrictions": null,
-    "required_linear_history": true,
-    "allow_force_pushes": true,
-    "allow_deletions": false
-  },
+  "branch_protection": null,
   "actions": {
     "enabled": false
   },

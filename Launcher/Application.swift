@@ -1,4 +1,4 @@
-import StarterKit
+import LauncherKit
 import SwiftUI
 
 @main

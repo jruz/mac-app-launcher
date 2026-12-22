@@ -1,8 +1,8 @@
 included:
-  - Starter
-  - StarterKit/Sources
-  - StarterKit/Tests
-  - StarterUITests
+  - Launcher
+  - LauncherKit/Sources
+  - LauncherKit/Tests
+  - LauncherUITests
 strict: true
 custom_rules:
   no_alert:

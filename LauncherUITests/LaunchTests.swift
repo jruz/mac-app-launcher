@@ -5,7 +5,7 @@ final class LaunchTests: XCTestCase {
     func testLaunch() {
         let app = XCUIApplication()
         app.launch()
-        let visible = app.staticTexts["Hello, Starter!"].waitForExistence(timeout: 5)
+        let visible = app.staticTexts["Hello, Launcher!"].waitForExistence(timeout: 5)
         XCTAssertTrue(visible)
     }
 }

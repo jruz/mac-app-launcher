@@ -1,5 +1,5 @@
 --swiftversion 6.0
---exclude .build,StarterKit/.build
+--exclude .build,LauncherKit/.build
 --maxwidth 120
 --indent 4
 --wraparguments before-first

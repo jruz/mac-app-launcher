@@ -1,6 +1,6 @@
 set working-directory := '..'
 
-scheme := "Starter"
+scheme := "Launcher"
 sources := scheme + " " + scheme + "Kit " + scheme + "UITests"
 
 check:

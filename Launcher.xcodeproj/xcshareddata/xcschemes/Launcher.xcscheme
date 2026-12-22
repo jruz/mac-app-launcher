@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AA0000000000000000000010"
-               BuildableName = "Starter.app"
-               BlueprintName = "Starter"
-               ReferencedContainer = "container:Starter.xcodeproj">
+               BuildableName = "Launcher.app"
+               BlueprintName = "Launcher"
+               ReferencedContainer = "container:Launcher.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -34,9 +34,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AA0000000000000000000020"
-               BuildableName = "StarterUITests.xctest"
-               BlueprintName = "StarterUITests"
-               ReferencedContainer = "container:Starter.xcodeproj">
+               BuildableName = "LauncherUITests.xctest"
+               BlueprintName = "LauncherUITests"
+               ReferencedContainer = "container:Launcher.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA0000000000000000000010"
-            BuildableName = "Starter.app"
-            BlueprintName = "Starter"
-            ReferencedContainer = "container:Starter.xcodeproj">
+            BuildableName = "Launcher.app"
+            BlueprintName = "Launcher"
+            ReferencedContainer = "container:Launcher.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
