@@ -2,11 +2,14 @@ import SwiftUI
 
 @main
 struct Application: App {
+    @NSApplicationDelegateAdaptor private var delegate: ApplicationDelegate
+
     var body: some Scene {
-        WindowGroup {
-            Text("Launcher")
-                .font(.title)
-                .frame(minWidth: 360, minHeight: 200)
+        Settings {
+            EmptyView()
+        }
+        .commands {
+            CommandGroup(replacing: .appSettings) {}
         }
     }
 }
