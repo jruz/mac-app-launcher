@@ -12,6 +12,7 @@ setup:
     just git::hooks-setup
 
 check:
+    slop-detector
     just just::fmt-check
     just swift::check
 

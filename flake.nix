@@ -1,7 +1,7 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-26.05";
-    slop-detector.url = "github:jruz/slop-detector/e584f1cd3382a4d8963087ae0748ba65c7a6507f";
+    slop-detector.url = "github:jruz/slop-detector/v0.2.1";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
