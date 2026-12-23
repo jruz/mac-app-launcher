@@ -11,13 +11,27 @@ public struct LauncherState: Sendable {
         case failed(message: String)
     }
 
+    private enum Shortcut {
+        case registered
+        case freed
+        case blocked(settingsFailure: String?)
+        case failed(message: String)
+    }
+
     public private(set) var query = ""
     public private(set) var matches: [InstalledApp] = []
     public private(set) var selection: InstalledApp?
     private var catalog = Catalog.loading
     private var launch = Launch.idle
+    private var shortcut = Shortcut.registered
+    private var loginItemFailure: String?
 
     public init() {}
+
+    public var screen: LauncherScreen {
+        if case let .blocked(settingsFailure) = shortcut { return .shortcutSetup(failure: settingsFailure) }
+        return .search
+    }
 
     public var notice: LauncherNotice? {
         switch (launch, catalog) {
@@ -26,10 +40,25 @@ public struct LauncherState: Sendable {
         case let (.running(app), _):
             .launching(app)
         case (.idle, .loading):
-            query.isEmpty ? nil : .loading
+            query.isEmpty ? setupNotice : .loading
         case (.idle, .ready):
-            query.isEmpty || !matches.isEmpty ? nil : .noMatches
+            query.isEmpty ? setupNotice : resultNotice
         }
+    }
+
+    private var setupNotice: LauncherNotice? {
+        switch shortcut {
+        case .registered, .blocked:
+            loginItemFailure.map { .failure(message: $0) }
+        case .freed:
+            .shortcutReady
+        case let .failed(message):
+            .failure(message: message)
+        }
+    }
+
+    private var resultNotice: LauncherNotice? {
+        matches.isEmpty ? .noMatches : nil
     }
 
     public mutating func receive(_ event: LauncherEvent) -> LauncherEffect? {
@@ -39,11 +68,8 @@ public struct LauncherState: Sendable {
         case let .catalogLoaded(apps):
             catalog = .ready(apps)
             search()
-        case let .catalogFailed(message):
-            catalog = .failed(message: message)
-            search()
         case let .queryChanged(text):
-            changeQuery(to: text)
+            updateQuery(to: text)
         case let .selectionMoved(direction):
             moveSelection(direction)
         case .submitted:
@@ -53,10 +79,12 @@ public struct LauncherState: Sendable {
             return start(app)
         case .launchSucceeded:
             return finishLaunch()
-        case let .launchFailed(message):
-            launch = .failed(message: message)
+        case let .setup(event):
+            return setUp(event)
+        case let .failed(failure):
+            fail(failure)
         case .dismissed:
-            return .dismiss
+            return dismiss()
         }
         return nil
     }
@@ -65,6 +93,47 @@ public struct LauncherState: Sendable {
         changeQuery(to: "")
         if case .failed = catalog { catalog = .loading }
         return .loadCatalog
+    }
+
+    private mutating func setUp(_ event: SetupEvent) -> LauncherEffect? {
+        switch event {
+        case .shortcutRegistered:
+            shortcut = .registered
+        case .shortcutFreed:
+            shortcut = .freed
+        case .settingsRequested:
+            shortcut = .blocked(settingsFailure: nil)
+            return .openShortcutSettings
+        }
+        return nil
+    }
+
+    private mutating func dismiss() -> LauncherEffect {
+        if case .freed = shortcut { shortcut = .registered }
+        return .dismiss
+    }
+
+    private mutating func fail(_ failure: LauncherFailure) {
+        switch failure {
+        case let .catalog(message):
+            catalog = .failed(message: message)
+            search()
+        case let .launch(message):
+            launch = .failed(message: message)
+        case let .shortcut(message):
+            shortcut = .failed(message: message)
+        case .shortcutBlocked:
+            shortcut = .blocked(settingsFailure: nil)
+        case let .shortcutSettings(message):
+            shortcut = .blocked(settingsFailure: message)
+        case let .loginItem(message):
+            loginItemFailure = message
+        }
+    }
+
+    private mutating func updateQuery(to text: String) {
+        if text == query { return }
+        changeQuery(to: text)
     }
 
     private mutating func changeQuery(to text: String) {

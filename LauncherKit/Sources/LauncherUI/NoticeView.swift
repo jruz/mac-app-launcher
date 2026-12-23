@@ -9,7 +9,6 @@ struct NoticeView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
-            .accessibilityIdentifier("notice")
     }
 
     @ViewBuilder private var content: some View {
@@ -20,6 +19,12 @@ struct NoticeView: View {
             Text("No matching apps").foregroundStyle(.secondary)
         case let .launching(app):
             Text("Opening \(app.name)…").foregroundStyle(.secondary)
+        case .shortcutReady:
+            Label {
+                Text("Command-Space now opens Launcher")
+            } icon: {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+            }
         case let .failure(message):
             Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
         }

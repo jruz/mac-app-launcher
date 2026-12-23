@@ -44,6 +44,15 @@ struct LauncherStateTests {
     }
 
     @Test
+    func keepsTheSelectionWhenTheSameQueryIsCommitted() {
+        var state = loadedState()
+        _ = state.receive(searchCal)
+        _ = state.receive(selectNext)
+        _ = state.receive(searchCal)
+        #expect(state.selection == calendar)
+    }
+
+    @Test
     func dismissesOnlyAfterTheLaunchSucceeds() {
         var state = loadedState()
         _ = state.receive(searchCal)
@@ -62,7 +71,8 @@ struct LauncherStateTests {
     @Test
     func keepsThePanelOpenWhenTheLaunchFails() {
         let click = LauncherEvent.clicked(calendar)
-        let failure = LauncherEvent.launchFailed(message: "Damaged")
+        let damaged = LauncherFailure.launch(message: "Damaged")
+        let failure = LauncherEvent.failed(damaged)
         let notice = LauncherNotice.failure(message: "Damaged")
         var state = loadedState()
         _ = state.receive(searchCal)
@@ -83,11 +93,75 @@ struct LauncherStateTests {
 
     @Test
     func reportsCatalogFailures() {
-        let failure = LauncherEvent.catalogFailed(message: "Unreadable")
+        let unreadable = LauncherFailure.catalog(message: "Unreadable")
+        let failure = LauncherEvent.failed(unreadable)
         let notice = LauncherNotice.failure(message: "Unreadable")
         var state = LauncherState()
         _ = state.receive(failure)
         #expect(state.notice == notice)
+    }
+
+    @Test
+    func reportsAnUnavailableShortcutUntilItIsRegistered() {
+        let taken = LauncherFailure.shortcut(message: "Taken")
+        let failure = LauncherEvent.failed(taken)
+        let notice = LauncherNotice.failure(message: "Taken")
+        var state = loadedState()
+        _ = state.receive(failure)
+        #expect(state.notice == notice)
+        _ = state.receive(searchCal)
+        #expect(state.notice == nil)
+        _ = state.receive(.opened)
+        #expect(state.notice == notice)
+        let registered = LauncherEvent.setup(.shortcutRegistered)
+        _ = state.receive(registered)
+        #expect(state.notice == nil)
+    }
+
+    @Test
+    func guidesTheUserUntilTheShortcutIsFree() {
+        let blocked = LauncherEvent.failed(.shortcutBlocked)
+        let openSettings = LauncherEvent.setup(.settingsRequested)
+        let freed = LauncherEvent.setup(.shortcutFreed)
+        var state = loadedState()
+        _ = state.receive(blocked)
+        let setup = LauncherScreen.shortcutSetup(failure: nil)
+        #expect(state.screen == setup)
+        _ = state.receive(.dismissed)
+        _ = state.receive(.opened)
+        #expect(state.screen == setup)
+        let effect = state.receive(openSettings)
+        #expect(effect == .openShortcutSettings)
+        _ = state.receive(freed)
+        _ = state.receive(.opened)
+        #expect(state.screen == .search)
+        #expect(state.notice == .shortcutReady)
+        _ = state.receive(.dismissed)
+        #expect(state.notice == nil)
+    }
+
+    @Test
+    func returnsToTheSetupWhenTheShortcutIsTakenBack() {
+        let registered = LauncherEvent.setup(.shortcutRegistered)
+        let blocked = LauncherEvent.failed(.shortcutBlocked)
+        let setup = LauncherScreen.shortcutSetup(failure: nil)
+        var state = loadedState()
+        _ = state.receive(registered)
+        #expect(state.screen == .search)
+        _ = state.receive(blocked)
+        #expect(state.screen == setup)
+    }
+
+    @Test
+    func reportsALoginItemFailureBeforeSearching() {
+        let denied = LauncherFailure.loginItem(message: "Denied")
+        let failure = LauncherEvent.failed(denied)
+        let notice = LauncherNotice.failure(message: "Denied")
+        var state = loadedState()
+        _ = state.receive(failure)
+        #expect(state.notice == notice)
+        _ = state.receive(searchCal)
+        #expect(state.notice == nil)
     }
 
     @Test

@@ -18,11 +18,23 @@ final class LaunchTests: XCTestCase {
         calculator.terminate()
     }
 
-    func testClosesWithEscape() {
+    func testReturnsFocusToThePreviousApp() {
+        let calculator = XCUIApplication(bundleIdentifier: "com.apple.calculator")
+        calculator.launch()
         let launcher = openLauncher()
         launcher.typeKey(.escape, modifierFlags: [])
         let closed = launcher.textFields["search"].waitForNonExistence(timeout: 5)
+        let returned = calculator.wait(for: .runningForeground, timeout: 5)
         XCTAssertTrue(closed)
+        XCTAssertTrue(returned)
+        calculator.terminate()
+    }
+
+    func testQuitsWithCommandQ() {
+        let launcher = openLauncher()
+        launcher.typeKey("q", modifierFlags: .command)
+        let quit = launcher.wait(for: .notRunning, timeout: 5)
+        XCTAssertTrue(quit)
     }
 
     func testLightAppearance() {

@@ -1,8 +1,7 @@
 import LauncherKit
 import SwiftUI
 
-struct LauncherView: View {
-    private static let shape = RoundedRectangle(cornerRadius: 26)
+struct SearchView: View {
     private static let becameKey = NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)
 
     let store: LauncherStore
@@ -20,10 +19,7 @@ struct LauncherView: View {
                 NoticeView(notice: notice)
             }
         }
-        .frame(width: 640)
-        .glassEffect(.regular, in: Self.shape)
-        .padding(40)
-        .frame(maxHeight: .infinity, alignment: .top)
+        .onAppear { isSearchFocused = true }
         .onReceive(Self.becameKey) { _ in isSearchFocused = true }
         .onExitCommand { store.send(.dismissed) }
     }
