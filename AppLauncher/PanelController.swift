@@ -16,7 +16,9 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     func open() {
-        if let panel { return panel.makeKeyAndOrderFront(nil) }
+        if let panel {
+            return panel.makeKeyAndOrderFront(nil)
+        }
         store.send(.opened)
         let opened = LauncherPanel(store: store)
         opened.delegate = self
@@ -53,6 +55,8 @@ final class PanelController: NSObject, NSWindowDelegate {
         let closing = panel
         panel = nil
         closing?.close()
-        if NSApp.isActive { NSApp.hide(nil) }
+        if NSApp.isActive {
+            NSApp.hide(nil)
+        }
     }
 }

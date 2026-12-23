@@ -21,11 +21,17 @@ final class GlobalShortcut {
 
     func register() throws(GlobalShortcutError) {
         if try Self.isUsedBySystem() {
-            if let hotKey { try unregister(hotKey) }
+            if let hotKey {
+                try unregister(hotKey)
+            }
             throw .usedBySystem
         }
-        if isRegistered { return }
-        if handler == nil { try installHandler() }
+        if isRegistered {
+            return
+        }
+        if handler == nil {
+            try installHandler()
+        }
         try registerHotKey()
     }
 
@@ -56,12 +62,16 @@ final class GlobalShortcut {
             MainActor.assumeIsolated { shortcut.action() }
             return noErr
         }, 1, &pressed, context, &handler)
-        if status != noErr { throw .system(status) }
+        if status != noErr {
+            throw .system(status)
+        }
     }
 
     private func unregister(_ registered: EventHotKeyRef) throws(GlobalShortcutError) {
         let status = UnregisterEventHotKey(registered)
-        if status != noErr { throw .system(status) }
+        if status != noErr {
+            throw .system(status)
+        }
         hotKey = nil
     }
 
@@ -72,7 +82,11 @@ final class GlobalShortcut {
         let target = GetApplicationEventTarget()
         let options = OptionBits(kEventHotKeyExclusive)
         let status = RegisterEventHotKey(keyCode, modifiers, identifier, target, options, &hotKey)
-        if status == eventHotKeyExistsErr { throw .usedByAnotherApp }
-        if status != noErr { throw .system(status) }
+        if status == eventHotKeyExistsErr {
+            throw .usedByAnotherApp
+        }
+        if status != noErr {
+            throw .system(status)
+        }
     }
 }

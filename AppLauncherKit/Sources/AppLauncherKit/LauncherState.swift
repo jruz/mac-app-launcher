@@ -29,7 +29,9 @@ public struct LauncherState: Sendable {
     public init() {}
 
     public var screen: LauncherScreen {
-        if case let .blocked(settingsFailure) = shortcut { return .shortcutSetup(failure: settingsFailure) }
+        if case let .blocked(settingsFailure) = shortcut {
+            return .shortcutSetup(failure: settingsFailure)
+        }
         return .search
     }
 
@@ -91,7 +93,9 @@ public struct LauncherState: Sendable {
 
     private mutating func open() -> LauncherEffect {
         changeQuery(to: "")
-        if case .failed = catalog { catalog = .loading }
+        if case .failed = catalog {
+            catalog = .loading
+        }
         return .loadCatalog
     }
 
@@ -109,7 +113,9 @@ public struct LauncherState: Sendable {
     }
 
     private mutating func dismiss() -> LauncherEffect {
-        if case .freed = shortcut { shortcut = .registered }
+        if case .freed = shortcut {
+            shortcut = .registered
+        }
         return .dismiss
     }
 
@@ -132,7 +138,9 @@ public struct LauncherState: Sendable {
     }
 
     private mutating func updateQuery(to text: String) {
-        if text == query { return }
+        if text == query {
+            return
+        }
         changeQuery(to: text)
     }
 
@@ -150,7 +158,9 @@ public struct LauncherState: Sendable {
     }
 
     private var apps: [InstalledApp] {
-        if case let .ready(apps) = catalog { return apps }
+        if case let .ready(apps) = catalog {
+            return apps
+        }
         return []
     }
 
@@ -161,7 +171,9 @@ public struct LauncherState: Sendable {
     }
 
     private mutating func start(_ app: InstalledApp) -> LauncherEffect? {
-        if case .running = launch { return nil }
+        if case .running = launch {
+            return nil
+        }
         launch = .running(app)
         return .launch(app)
     }

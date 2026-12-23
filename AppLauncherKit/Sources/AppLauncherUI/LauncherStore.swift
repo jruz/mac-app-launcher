@@ -14,7 +14,9 @@ public final class LauncherStore {
     }
 
     public func send(_ event: LauncherEvent) {
-        if let effect = state.receive(event) { run(effect) }
+        if let effect = state.receive(event) {
+            run(effect)
+        }
     }
 
     public func report(_ failure: LauncherFailure) {

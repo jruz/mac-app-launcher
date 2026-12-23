@@ -58,7 +58,9 @@ public enum AppCatalog {
         var folders: [URL] = []
         for entry in entries where !isBundle(entry) && isFolder(entry) {
             let isPackage = try isPackage(entry)
-            if !isPackage { folders.append(entry) }
+            if !isPackage {
+                folders.append(entry)
+            }
         }
         return folders
     }

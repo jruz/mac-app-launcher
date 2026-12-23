@@ -13,7 +13,9 @@ public enum AppSearch {
     public static func matches(for query: String, in apps: [InstalledApp]) -> [InstalledApp] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedQuery = normalized(trimmed)
-        if normalizedQuery.isEmpty { return [] }
+        if normalizedQuery.isEmpty {
+            return []
+        }
         return apps
             .compactMap { match($0, for: normalizedQuery) }
             .sorted(by: precedes)
@@ -35,9 +37,15 @@ public enum AppSearch {
     private static func rank(of name: String, for query: String) -> Rank? {
         let words = name.split { !$0.isLetter && !$0.isNumber }
         let initials = words.map { $0.prefix(1) }.joined()
-        if name.hasPrefix(query) { return .prefix }
-        if words.contains(where: { name[$0.startIndex...].hasPrefix(query) }) { return .wordStart }
-        if initials.hasPrefix(query) { return .initials }
+        if name.hasPrefix(query) {
+            return .prefix
+        }
+        if words.contains(where: { name[$0.startIndex...].hasPrefix(query) }) {
+            return .wordStart
+        }
+        if initials.hasPrefix(query) {
+            return .initials
+        }
         return name.contains(query) ? .substring : nil
     }
 

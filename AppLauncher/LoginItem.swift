@@ -13,7 +13,9 @@ enum LoginItem {
 
     static func registerOnFirstOpen() throws(LoginItemError) {
         let isRegistered = UserDefaults.standard.bool(forKey: registeredKey)
-        if isRegistered || !isInstalled { return }
+        if isRegistered || !isInstalled {
+            return
+        }
         do {
             try SMAppService.mainApp.register()
         } catch {

@@ -12,7 +12,9 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate {
         let isRegistered = registerShortcut()
         registerLoginItem()
         watchSettings()
-        if startedAtLogin, isRegistered { return }
+        if startedAtLogin, isRegistered {
+            return
+        }
         panelController.open()
     }
 
@@ -36,10 +38,14 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func appLeft(_ notification: Notification) {
         let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
-        if app?.bundleIdentifier != Self.settingsIdentifier { return }
+        if app?.bundleIdentifier != Self.settingsIdentifier {
+            return
+        }
         let wasRegistered = shortcut.isRegistered
         let isRegistered = registerShortcut()
-        if isRegistered, !wasRegistered { announceShortcut() }
+        if isRegistered, !wasRegistered {
+            announceShortcut()
+        }
     }
 
     private func shortcutPressed() {
