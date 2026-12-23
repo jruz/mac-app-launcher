@@ -103,17 +103,17 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796749394,
-        "narHash": "sha256-EuPWrrNyD+ywIWMjKX6biG+Rzr+WGkFg5ruZxIw1a7I=",
+        "lastModified": 1797782548,
+        "narHash": "sha256-k7hVRc0HAUCBTGx12ko2l209TfLaD5utJOXNIT3FeQ8=",
         "owner": "jruz",
         "repo": "slop-detector",
-        "rev": "e584f1cd3382a4d8963087ae0748ba65c7a6507f",
+        "rev": "435342887e851974d5269fef298d849f867a076d",
         "type": "github"
       },
       "original": {
         "owner": "jruz",
         "repo": "slop-detector",
-        "rev": "e584f1cd3382a4d8963087ae0748ba65c7a6507f",
+        "rev": "435342887e851974d5269fef298d849f867a076d",
         "type": "github"
       }
     },
