@@ -1,5 +1,5 @@
 import AppKit
-import LauncherUI
+import AppLauncherUI
 
 @MainActor
 final class HiddenPanel: LauncherPanel {

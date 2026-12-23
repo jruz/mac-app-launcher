@@ -6,7 +6,7 @@ enum LoginItemError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case let .registrationFailed(underlying):
-            "Could not start Launcher at login: \(underlying.localizedDescription)"
+            "Could not start App Launcher at login: \(underlying.localizedDescription)"
         }
     }
 }

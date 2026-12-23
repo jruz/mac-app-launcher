@@ -1,5 +1,5 @@
 repo:
-  name: jruz/mac-launcher
+  name: jruz/mac-app-launcher
 secrets: {}
 settings:
   allow_deploy: false

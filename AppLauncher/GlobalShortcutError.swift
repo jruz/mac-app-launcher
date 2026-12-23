@@ -1,5 +1,5 @@
+import AppLauncherKit
 import Foundation
-import LauncherKit
 
 enum GlobalShortcutError: LocalizedError {
     case usedBySystem

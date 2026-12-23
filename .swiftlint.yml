@@ -1,8 +1,8 @@
 included:
-  - Launcher
-  - LauncherKit/Sources
-  - LauncherKit/Tests
-  - LauncherUITests
+  - AppLauncher
+  - AppLauncherKit/Sources
+  - AppLauncherKit/Tests
+  - AppLauncherUITests
 strict: true
 custom_rules:
   no_alert:

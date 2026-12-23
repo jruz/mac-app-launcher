@@ -1,13 +1,13 @@
-import LauncherKit
+import AppLauncherKit
 
 public struct LauncherActions: Sendable {
     let loadApps: @Sendable () async throws(AppCatalogError) -> [InstalledApp]
-    let launch: @Sendable (InstalledApp) async throws(AppLauncherError) -> Void
+    let launch: @Sendable (InstalledApp) async throws(AppOpenerError) -> Void
     let openShortcutSettings: @Sendable () async throws(ShortcutSettingsError) -> Void
 
     public init(
         loadApps: @escaping @Sendable () async throws(AppCatalogError) -> [InstalledApp],
-        launch: @escaping @Sendable (InstalledApp) async throws(AppLauncherError) -> Void,
+        launch: @escaping @Sendable (InstalledApp) async throws(AppOpenerError) -> Void,
         openShortcutSettings: @escaping @Sendable () async throws(ShortcutSettingsError) -> Void
     ) {
         self.loadApps = loadApps
@@ -17,7 +17,7 @@ public struct LauncherActions: Sendable {
 
     public static let system = LauncherActions(
         loadApps: installedApps,
-        launch: AppLauncher.launch,
+        launch: AppOpener.open,
         openShortcutSettings: ShortcutSettings.open
     )
 

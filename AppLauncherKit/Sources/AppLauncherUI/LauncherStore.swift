@@ -1,4 +1,4 @@
-import LauncherKit
+import AppLauncherKit
 import Observation
 
 @MainActor

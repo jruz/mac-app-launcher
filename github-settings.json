@@ -1,5 +1,5 @@
 {
-  "repository": "jruz/mac-launcher",
+  "repository": "jruz/mac-app-launcher",
   "settings": {
     "description": "macOS app launcher",
     "private": true,

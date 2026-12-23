@@ -1,4 +1,4 @@
-import LauncherKit
+import AppLauncherKit
 import SwiftUI
 
 struct NoticeView: View {
@@ -21,7 +21,7 @@ struct NoticeView: View {
             Text("Opening \(app.name)…").foregroundStyle(.secondary)
         case .shortcutReady:
             Label {
-                Text("Command-Space now opens Launcher")
+                Text("Command-Space now opens App Launcher")
             } icon: {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
             }

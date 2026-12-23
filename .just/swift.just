@@ -1,6 +1,7 @@
 set working-directory := '..'
 
-scheme := "Launcher"
+product := "App Launcher"
+scheme := "AppLauncher"
 sources := scheme + " " + scheme + "Kit " + scheme + "UITests"
 
 check:
@@ -31,13 +32,13 @@ ui-test:
 
 run:
     just swift::build
-    open .build/Build/Products/Debug/{{ scheme }}.app
+    open ".build/Build/Products/Debug/{{ product }}.app"
 
 install:
     #!/usr/bin/env nu
     ^just swift::_xcode Release build
-    let app = "/Applications/{{ scheme }}.app"
-    let product = ".build/Build/Products/Release/{{ scheme }}.app"
+    let app = "/Applications/{{ product }}.app"
+    let product = ".build/Build/Products/Release/{{ product }}.app"
     ^codesign --verify --strict $product
     ^ditto $product $app
     ^codesign --verify --strict $app

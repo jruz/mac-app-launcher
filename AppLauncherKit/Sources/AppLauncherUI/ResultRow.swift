@@ -1,5 +1,5 @@
 import AppKit
-import LauncherKit
+import AppLauncherKit
 import SwiftUI
 
 struct ResultRow: View {

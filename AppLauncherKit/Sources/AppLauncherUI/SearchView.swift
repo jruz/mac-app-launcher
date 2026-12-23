@@ -1,4 +1,4 @@
-import LauncherKit
+import AppLauncherKit
 import SwiftUI
 
 struct SearchView: View {

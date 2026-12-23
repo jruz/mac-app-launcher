@@ -1,4 +1,4 @@
-# mac-launcher
+# mac-app-launcher
 
 macOS app launcher
 

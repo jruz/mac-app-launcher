@@ -1,7 +1,7 @@
+import AppLauncherKit
 import Foundation
-import LauncherKit
 
-public enum AppLauncherError: LocalizedError {
+public enum AppOpenerError: LocalizedError {
     case launchFailed(InstalledApp, underlying: any Error)
 
     public var errorDescription: String? {

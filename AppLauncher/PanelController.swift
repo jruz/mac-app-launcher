@@ -1,6 +1,6 @@
 import AppKit
-import LauncherKit
-import LauncherUI
+import AppLauncherKit
+import AppLauncherUI
 
 @MainActor
 final class PanelController: NSObject, NSWindowDelegate {

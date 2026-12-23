@@ -1,6 +1,6 @@
 import AppKit
-import LauncherKit
-import LauncherUI
+import AppLauncherKit
+import AppLauncherUI
 import Testing
 
 @MainActor
@@ -17,7 +17,7 @@ final class PanelTests {
     }
 
     private func openPanel(
-        launch: @escaping @Sendable (InstalledApp) async throws(AppLauncherError) -> Void
+        launch: @escaping @Sendable (InstalledApp) async throws(AppOpenerError) -> Void
     ) async throws -> (HiddenPanel, LauncherStore) {
         let apps = [Self.calculator, Self.calendar]
         let actions = LauncherActions(loadApps: { apps }, launch: launch, openShortcutSettings: {})
@@ -114,7 +114,7 @@ final class PanelTests {
 
     @Test
     func staysOpenWhenTheLaunchFails() async throws {
-        let (panel, store) = try await openPanel { app throws(AppLauncherError) in
+        let (panel, store) = try await openPanel { app throws(AppOpenerError) in
             let reason = CocoaError(.executableNotLoadable)
             throw .launchFailed(app, underlying: reason)
         }

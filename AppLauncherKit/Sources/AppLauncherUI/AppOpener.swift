@@ -1,8 +1,8 @@
 import AppKit
-import LauncherKit
+import AppLauncherKit
 
-enum AppLauncher {
-    static func launch(_ app: InstalledApp) async throws(AppLauncherError) {
+enum AppOpener {
+    static func open(_ app: InstalledApp) async throws(AppOpenerError) {
         do {
             let configuration = NSWorkspace.OpenConfiguration()
             _ = try await NSWorkspace.shared.openApplication(at: app.url, configuration: configuration)

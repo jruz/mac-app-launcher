@@ -23,7 +23,7 @@ open class LauncherPanel: NSPanel {
         isOpaque = false
         isReleasedWhenClosed = false
         level = .floating
-        title = "Launcher"
+        title = "App Launcher"
     }
 
     public func move(to screen: NSScreen) {
