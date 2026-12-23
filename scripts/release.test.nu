@@ -50,10 +50,32 @@ def push-project [remote: path]: nothing -> nothing {
     ^git push --quiet origin main
 }
 
+def write-tap [tap: path]: nothing -> nothing {
+    let casks = ($tap | path join Casks)
+    mkdir $casks
+    "cask \"app-launcher\" do\n  version \"0.1.0\"\n  sha256 \"old\"\nend\n" | save ($casks | path join app-launcher.rb)
+    commit-project $tap
+    cd $tap
+    ^git config receive.denyCurrentBranch ignore
+}
+
+def cask [f: record]: nothing -> list<string> {
+    let content = (^git --git-dir $f.tap show main:Casks/app-launcher.rb)
+    $content | lines | where $it =~ 'version|sha256' | str trim
+}
+
+def expected-cask [f: record]: nothing -> list<string> {
+    let manifest = (^git --git-dir $f.remote show main:release.json | from json)
+    let hash = ($manifest.digest | str replace 'sha256:' '')
+    [$'version "($manifest.version)"' $'sha256 "($hash)"']
+}
+
 def fixture []: nothing -> record {
     let root = (mktemp --directory)
     let repo = ($root | path join project)
     let remote = ($root | path join remote.git)
+    let tap = ($root | path join tap)
+    write-tap $tap
     write-mocks $root
     write-project $repo
     commit-project $repo
@@ -63,6 +85,7 @@ def fixture []: nothing -> record {
         root: $root
         repo: $repo
         remote: $remote
+        tap: ($tap | path join .git)
         state: ($root | path join releases.json)
         base: (remote-head $remote)
     }
@@ -83,6 +106,12 @@ def invoke [f: record, arguments: list<string>, --mode: string]: nothing -> reco
         PATH: ($env.PATH | prepend ($f.root | path join bin))
         RELEASE_TEST_STATE: $f.state
         RELEASE_TEST_REMOTE: $f.remote
+        RELEASE_TEST_TAP: $f.tap
+        GIT_CONFIG_GLOBAL: /dev/null
+        GIT_AUTHOR_NAME: Fixture
+        GIT_AUTHOR_EMAIL: fixture@example.com
+        GIT_COMMITTER_NAME: Fixture
+        GIT_COMMITTER_EMAIL: fixture@example.com
         RELEASE_TEST_MODE: (if $mode == null { 'normal' } else { $mode })
     } {
         ^nu $SCRIPT ...$arguments | complete
@@ -111,6 +140,7 @@ def test-publish-releases-the-pushed-commit []: nothing -> nothing {
     assert equal $release.draft false
     assert equal ($release.assets | first) {name: App-Launcher-0.2.0.zip, digest: $manifest.digest}
     assert equal (open --raw $"($f.state).just" | lines | first) 'check test'
+    assert equal (cask $f) (expected-cask $f)
     clean $f
 }
 
@@ -169,6 +199,18 @@ def test-publish-resumes-a-failed-upload []: nothing -> nothing {
     assert equal $resumed.exit_code 0 $resumed.stderr
     assert equal (archives $f | length) 1
     assert equal (open $f.state | get tag_name) [v0.2.0]
+    clean $f
+}
+
+def test-publish-retries-a-failed-cask-update []: nothing -> nothing {
+    let f = fixture
+    let failed = (invoke $f [publish 0.2.0] --mode tap-fails)
+    assert not equal $failed.exit_code 0
+    assert equal (cask $f) ['version "0.1.0"' 'sha256 "old"']
+    let retried = (invoke $f [publish 0.2.0])
+    assert equal $retried.exit_code 0 $retried.stderr
+    assert equal (cask $f) (expected-cask $f)
+    assert equal (archives $f | length) 1
     clean $f
 }
 

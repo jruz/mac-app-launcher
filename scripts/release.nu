@@ -2,6 +2,8 @@ use lib/log.nu
 
 const PROJECT = 'AppLauncher.xcodeproj/project.pbxproj'
 const MANIFEST = 'release.json'
+const TAP = 'jruz/homebrew-tap'
+const CASK = 'Casks/app-launcher.rb'
 
 def valid-version [version: string]: nothing -> bool {
     $version =~ '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
@@ -135,6 +137,35 @@ def publish-release [release: record]: nothing -> nothing {
     log ok $"Published ($release.tag) at ($release.commit)"
 }
 
+def write-cask [tap: path]: nothing -> nothing {
+    let manifest = (open $MANIFEST)
+    let cask = ($tap | path join $CASK)
+    let hash = ($manifest.digest | str replace 'sha256:' '')
+    let current = 'version "[^"]+"\n  sha256 "[^"]+"'
+    let latest = $"version \"($manifest.version)\"\n  sha256 \"($hash)\""
+    let updated = (open --raw $cask | str replace --regex $current $latest)
+    $updated | save --force $cask
+}
+
+def commit-cask [tap: path]: nothing -> nothing {
+    let version = (open $MANIFEST | get version)
+    cd $tap
+    if (^git status --porcelain | is-not-empty) {
+        ^git commit --all --message $"[deps] App Launcher: Update to ($version)"
+    }
+}
+
+# Point the Homebrew cask at the version in release.json
+def "main cask" []: nothing -> nothing {
+    let tap = (mktemp --directory)
+    ^gh repo clone $TAP $tap
+    write-cask $tap
+    commit-cask $tap
+    ^git --git-dir ($tap | path join .git) push origin HEAD
+    rm --permanent --recursive $tap
+    log ok 'The Homebrew cask points to the latest release'
+}
+
 # Build and publish a version from main, or resume an interrupted release
 def "main publish" [
     version: string # Version in 0.0.0 format
@@ -150,6 +181,7 @@ def "main publish" [
     let tag = $"v($version)"
     if (find-release $tag | is-not-empty) {
         log info $"($tag) is already published"
+        main cask
         return
     }
     ^git fetch --no-tags origin main
@@ -178,6 +210,7 @@ def "main publish" [
         exit 1
     }
     publish-release $release
+    main cask
 }
 
 # Bump the project version and publish it

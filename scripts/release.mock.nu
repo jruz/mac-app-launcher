@@ -42,6 +42,10 @@ def --wrapped main [
             rm --force $pending
             [$listed] | to json | print --no-newline
         }
+        [repo clone 'jruz/homebrew-tap' $path] => {
+            if $mode == 'tap-fails' { exit 19 }
+            ^git clone --quiet $"file://($env.RELEASE_TEST_TAP)" $path
+        }
         [release create $draft --draft --title $tag --notes ''] => {
             $releases | append {tag_name: $draft, draft: true, assets: []} | save-releases
         }
