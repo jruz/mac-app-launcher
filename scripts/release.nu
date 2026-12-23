@@ -116,6 +116,17 @@ def upload-draft [release: record]: nothing -> nothing {
     ^gh release upload $release.draft (artifact-path $release.version) --clobber
 }
 
+def is-draft-listed [release: record]: nothing -> bool {
+    for attempt in 1..10 {
+        if (is-draft-complete $release) {
+            return true
+        }
+        log info $"Waiting for GitHub to list the uploaded zip \(($attempt)/10\)"
+        sleep 2sec
+    }
+    false
+}
+
 def publish-release [release: record]: nothing -> nothing {
     if not (is-pushed $release.commit) {
         ^git push origin $"($release.commit):refs/heads/main"
@@ -162,7 +173,7 @@ def "main publish" [
     if not (is-draft-complete $release) {
         upload-draft $release
     }
-    if not (is-draft-complete $release) {
+    if not (is-draft-listed $release) {
         log error $"Draft ($release.draft) does not match ($MANIFEST); cannot publish"
         exit 1
     }

@@ -151,6 +151,15 @@ def test-publish-rejects-uncommitted-changes []: nothing -> nothing {
     clean $f
 }
 
+def test-publish-waits-for-the-uploaded-zip []: nothing -> nothing {
+    let f = fixture
+    let result = (invoke $f [publish 0.2.0] --mode slow-listing)
+    assert equal $result.exit_code 0 $result.stderr
+    assert str contains $result.stderr 'Waiting for GitHub'
+    assert equal (open $f.state | get tag_name) [v0.2.0]
+    clean $f
+}
+
 def test-publish-resumes-a-failed-upload []: nothing -> nothing {
     let f = fixture
     let failed = (invoke $f [publish 0.2.0] --mode upload-fails)

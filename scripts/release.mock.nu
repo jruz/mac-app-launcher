@@ -36,13 +36,19 @@ def --wrapped main [
     let releases = (open $env.RELEASE_TEST_STATE)
     let mode = $env.RELEASE_TEST_MODE
     match $arguments {
-        [api --paginate --slurp 'repos/{owner}/{repo}/releases'] => { [$releases] | to json | print --no-newline }
+        [api --paginate --slurp 'repos/{owner}/{repo}/releases'] => {
+            let pending = $"($env.RELEASE_TEST_STATE).pending"
+            let listed = if ($pending | path exists) { $releases | update assets [] } else { $releases }
+            rm --force $pending
+            [$listed] | to json | print --no-newline
+        }
         [release create $draft --draft --title $tag --notes ''] => {
             $releases | append {tag_name: $draft, draft: true, assets: []} | save-releases
         }
         [release upload $draft $file --clobber] => {
             if $mode == 'upload-fails' { exit 17 }
             $releases | upload $draft $file
+            if $mode == 'slow-listing' { touch $"($env.RELEASE_TEST_STATE).pending" }
         }
         [release edit $draft --tag $tag --draft=false --target $commit] => {
             if $mode == 'publish-fails' { exit 18 }
