@@ -34,6 +34,14 @@ run:
     just swift::build
     open ".build/Build/Products/Debug/{{ product }}.app"
 
+archive PATH:
+    #!/usr/bin/env nu
+    ^just swift::_xcode Release build
+    let product = ".build/Build/Products/Release/{{ product }}.app"
+    ^codesign --verify --strict $product
+    mkdir ("{{ PATH }}" | path dirname)
+    ^ditto -c -k --keepParent $product "{{ PATH }}"
+
 install:
     #!/usr/bin/env nu
     ^just swift::_xcode Release build

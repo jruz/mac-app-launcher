@@ -35,5 +35,9 @@ run:
 install:
     just swift::install
 
+[positional-arguments]
+release +ARGS:
+    nu scripts/release.nu "$@"
+
 rename $APP_NAME $BUNDLE_ID:
     nu scripts/rename.nu
